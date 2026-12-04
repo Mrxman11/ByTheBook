@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D3_01_Torvak
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Torvak Ashborn
+  day: 3
+  order: 1
+  race: 3
+  homeland: Ashen Marches
+  statedPurpose: 3
+  dialogue: New seal. Kin writ. I did everything you told me.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 21
+  sealName: Torvak Ashborn
+  sealFades: 1424-03-01
+  sealPortraitMatches: 1
+  writType: 4
+  writName: Torvak Ashborn
+  hasOath: 0
+  oathName: 
+  oathSwornBy: 
+  expectedDecision: 1
+  outcomeIfApproved: Torvak met his daughter. She was already a month old.
+  outcomeIfDenied: Torvak was told an Oath of Sponsorship takes six to ten weeks.
+    His daughter will be three months old by then.
+  realWorldParallel: In January 2017, a US executive order suddenly barred travelers
+    from seven Muslim-majority countries. The Department of Homeland Security said
+    109 people already in transit were denied entry.

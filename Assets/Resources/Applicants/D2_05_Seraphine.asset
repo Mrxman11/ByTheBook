@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D2_05_Seraphine
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Seraphine Duval
+  day: 2
+  order: 5
+  race: 1
+  homeland: Silverwood
+  statedPurpose: 1
+  dialogue: The Arcane Consortium's advocates arranged my writ. Four days, start
+    to finish.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 101
+  sealName: Seraphine Duval
+  sealFades: 1420-04-04
+  sealPortraitMatches: 1
+  writType: 2
+  writName: Seraphine Duval
+  hasOath: 0
+  oathName: 
+  oathSwornBy: 
+  expectedDecision: 0
+  outcomeIfApproved: Seraphine took up her post on Moonday. Her writ took four days.
+    Durin's would have taken eight months.
+  outcomeIfDenied: The Consortium sent a carriage to the eastern gate. Seraphine
+    was inside the walls by supper.
+  realWorldParallel: Some visa systems let applicants or employers pay extra for
+    a faster decision, so how long you wait can depend on what you can afford.

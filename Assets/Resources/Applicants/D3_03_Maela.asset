@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D3_03_Maela
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Maela Thornhide
+  day: 3
+  order: 3
+  race: 3
+  homeland: Ashen Marches
+  statedPurpose: 3
+  dialogue: My husband swore the oath last night, as soon as he heard about the decree.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 111
+  sealName: Maela Thornhide
+  sealFades: 1418-12-12
+  sealPortraitMatches: 1
+  writType: 4
+  writName: Maela Thornhide
+  hasOath: 1
+  oathName: Maela Thornhide
+  oathSwornBy: Rusk Thornhide (husband)
+  expectedDecision: 0
+  outcomeIfApproved: Maela and Rusk were together for the first time in two years.
+  outcomeIfDenied: Maela went home. Rusk's next leave from the forge is in six months.
+  realWorldParallel: Family reunification can take years. Spouses and children are
+    often kept apart by waiting lists and extra paperwork.

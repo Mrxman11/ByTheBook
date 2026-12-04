@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D3_04_Grom
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Grom Redtusk
+  day: 3
+  order: 4
+  race: 3
+  homeland: Ashen Marches
+  statedPurpose: 1
+  dialogue: Forge work. Here is the oath from my employer, like the decree says.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 121
+  sealName: Grom Redtusk
+  sealFades: 1417-10-10
+  sealPortraitMatches: 1
+  writType: 2
+  writName: Grom Redtusk
+  hasOath: 1
+  oathName: Urzak Redtusk
+  oathSwornBy: Blackforge Smithy
+  expectedDecision: 1
+  outcomeIfApproved: The oath belonged to another worker. Blackforge Smithy reported
+    it stolen the next day.
+  outcomeIfDenied: Grom admitted he bought the oath from a broker for two months'
+    wages, the morning the decree was read.
+  realWorldParallel: Brokers sell fake or stolen job offers and sponsorship papers
+    to people desperate to migrate, often for months of wages.

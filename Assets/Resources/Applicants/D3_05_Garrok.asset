@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D3_05_Garrok
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Lord Garrok Ironmaw
+  day: 3
+  order: 5
+  race: 3
+  homeland: Ashen Marches
+  statedPurpose: 0
+  dialogue: I'm inspecting my trading houses. The Chancellor swore my oath himself,
+    over dinner.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 131
+  sealName: Garrok Ironmaw
+  sealFades: 1422-08-08
+  sealPortraitMatches: 1
+  writType: 1
+  writName: Garrok Ironmaw
+  hasOath: 1
+  oathName: Garrok Ironmaw
+  oathSwornBy: Chancellor Edric Vane, Royal Treasury
+  expectedDecision: 0
+  outcomeIfApproved: The decree was meant for 'dangerous' half-orcs. Lord Garrok's
+    oath took the Chancellor five minutes.
+  outcomeIfDenied: Lord Garrok's advocates had him through the gate by morning.
+  realWorldParallel: Rules aimed at a whole group rarely land evenly. Waivers, lawyers
+    and connections are far easier to reach for people with money.

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D2_01_Sela
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Sela Moonbrook
+  day: 2
+  order: 1
+  race: 1
+  homeland: Silverwood
+  statedPurpose: 2
+  dialogue: I'm here to train as a healer at the Academy. Everything is in order,
+    I hope?
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 61
+  sealName: Sela Moonbrook
+  sealFades: 1416-06-21
+  sealPortraitMatches: 1
+  writType: 3
+  writName: Sela Moonbrook
+  hasOath: 0
+  oathName: 
+  oathSwornBy: 
+  expectedDecision: 0
+  outcomeIfApproved: Sela began her healer's training on time. Highspire's infirmaries
+    were short of hands.
+  outcomeIfDenied: Sela lost her place at the Academy. The next intake is in a year.
+  realWorldParallel: Many countries recruit nurses trained abroad to fill shortages
+    in their hospitals.

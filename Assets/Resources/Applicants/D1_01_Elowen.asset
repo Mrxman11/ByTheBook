@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D1_01_Elowen
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Elowen Brightbrook
+  day: 1
+  order: 1
+  race: 1
+  homeland: Silverwood
+  statedPurpose: 0
+  dialogue: My sister is to be wed in the Spire tomorrow. I'm to stand beside her.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 11
+  sealName: Elowen Brightbrook
+  sealFades: 1416-08-02
+  sealPortraitMatches: 1
+  writType: 0
+  writName: 
+  hasOath: 0
+  oathName: 
+  oathSwornBy: 
+  expectedDecision: 0
+  outcomeIfApproved: Elowen reached her sister's wedding with an hour to spare.
+  outcomeIfDenied: Elowen heard the wedding bells from an inn outside the walls.
+  realWorldParallel: 

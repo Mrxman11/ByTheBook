@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D2_03_Lena
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Lena Farrow
+  day: 2
+  order: 3
+  race: 0
+  homeland: Vale of Tarn
+  statedPurpose: 3
+  dialogue: My mother goes under the healers' knife tomorrow. When I set out yesterday,
+    nobody needed a writ.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 81
+  sealName: Lena Farrow
+  sealFades: 1415-09-09
+  sealPortraitMatches: 1
+  writType: 0
+  writName: 
+  hasOath: 0
+  oathName: 
+  oathSwornBy: 
+  expectedDecision: 1
+  outcomeIfApproved: Lena sat at her mother's bedside through the healing.
+  outcomeIfDenied: Lena applied for a Kin writ from an inn by the gate. Her mother's
+    healing went ahead without her.
+  realWorldParallel: Entry rules can change overnight. People who set out under one
+    set of rules can arrive to find another.

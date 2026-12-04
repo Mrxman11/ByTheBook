@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D1_04_Brynja
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Brynja Stonehallow
+  day: 1
+  order: 4
+  race: 2
+  homeland: Ironhold
+  statedPurpose: 2
+  dialogue: My first term at the Academy begins on Moonday. I waited a year for this
+    writ.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 41
+  sealName: Brynja Stonehallow
+  sealFades: 1417-11-30
+  sealPortraitMatches: 1
+  writType: 3
+  writName: Brynja Stonehalow
+  hasOath: 0
+  oathName: 
+  oathSwornBy: 
+  expectedDecision: 1
+  outcomeIfApproved: Brynja made it to her first lecture. Nobody ever noticed the
+    missing letter.
+  outcomeIfDenied: Brynja sent her writ back to fix a clerk's slip of the quill.
+    The fee took most of her savings.
+  realWorldParallel: One wrong letter matters. Travelers are refused boarding or
+    entry when the name on a visa or ticket doesn't exactly match their passport,
+    and fixing a clerk's error can mean new fees and weeks of waiting.

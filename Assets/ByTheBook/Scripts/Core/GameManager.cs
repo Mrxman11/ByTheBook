@@ -1,0 +1,211 @@
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+
+namespace ByTheBook
+{
+    /// <summary>What happened with one traveler. The end screens are built from a list of these.</summary>
+    public class DecisionRecord
+    {
+        public ApplicantData Applicant;
+        public int Day;
+        public Decision Choice;
+        public Decision Correct;
+        public List<string> Problems;
+        public bool GotCitation;
+        public int CitationNumber;
+        public string Outcome;
+    }
+
+    /// <summary>
+    /// Runs the game: current day, current traveler, citations and the decision log.
+    /// Lives on the "GameManager" object in the Game scene (Assets/Scenes/Game).
+    /// </summary>
+    public class GameManager : MonoBehaviour
+    {
+        public const int MaxCitations = 3;
+
+        [Tooltip("The UI in this scene. Filled in automatically by By the Book > Build Game Scene.")]
+        public GameUI ui;
+
+        readonly Dictionary<int, List<ApplicantData>> applicantsByDay = new Dictionary<int, List<ApplicantData>>();
+        readonly List<DecisionRecord> log = new List<DecisionRecord>();
+
+        int day;
+        int applicantIndex;
+        int citations;
+        bool waitingForDecision;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void HintIfMissing()
+        {
+            if (FindAnyObjectByType<GameManager>() == null)
+                Debug.Log("[By the Book] This scene has no GameManager. To play, open Assets/Scenes/Game " +
+                          "(or create it with By the Book > Build Game Scene).");
+        }
+
+        void Awake()
+        {
+            LoadApplicants();
+        }
+
+        void Start()
+        {
+            if (Resources.Load<TMP_Settings>("TMP Settings") == null)
+            {
+                Debug.LogError("[By the Book] TextMeshPro Essential Resources are missing. In Unity's menu bar choose " +
+                               "Window > TextMeshPro > Import TMP Essential Resources, then press Play again.");
+                return;
+            }
+
+            if (ui == null)
+                ui = FindAnyObjectByType<GameUI>();
+            if (ui == null || !ui.IsWired)
+            {
+                Debug.LogError("[By the Book] The game screens are missing or not connected. " +
+                               "Run By the Book > Build Game Scene, then press Play in the Game scene.");
+                return;
+            }
+
+            if (applicantsByDay.Count == 0)
+            {
+                Debug.LogError("[By the Book] No travelers found in Assets/Resources/Applicants. " +
+                               "Run By the Book > Set Up Game Data.");
+                return;
+            }
+
+            ShowTitle();
+        }
+
+        void LoadApplicants()
+        {
+            applicantsByDay.Clear();
+            ApplicantData[] all = Resources.LoadAll<ApplicantData>("Applicants");
+
+            foreach (ApplicantData applicant in all.OrderBy(a => a.day).ThenBy(a => a.order))
+            {
+                if (!applicantsByDay.TryGetValue(applicant.day, out List<ApplicantData> list))
+                {
+                    list = new List<ApplicantData>();
+                    applicantsByDay[applicant.day] = list;
+                }
+                list.Add(applicant);
+
+                // Catch data mistakes early: does the authored answer agree with the rules?
+                Decision computed = RuleChecker.Check(applicant, applicant.day).Correct;
+                if (computed != applicant.expectedDecision)
+                {
+                    Debug.LogWarning($"[By the Book] {applicant.name}: expected {applicant.expectedDecision}, " +
+                                     $"but the rules say {computed}. Check this applicant's documents.", applicant);
+                }
+            }
+        }
+
+        // ---------- Flow ----------
+
+        void ShowTitle()
+        {
+            ui.ShowTitle(StartGame, QuitGame);
+        }
+
+        void StartGame()
+        {
+            log.Clear();
+            citations = 0;
+            day = 1;
+            StartDay();
+        }
+
+        void StartDay()
+        {
+            // Skip any day that has no applicants, so missing data never blocks a playthrough.
+            while (day <= RuleChecker.DayCount && TodaysApplicants().Count == 0)
+                day++;
+
+            if (day > RuleChecker.DayCount)
+            {
+                ui.ShowEnd(log, false, ShowTitle, QuitGame);
+                return;
+            }
+
+            applicantIndex = 0;
+            ui.ShowDayIntro(RuleChecker.GetDay(day), RuleChecker.ActiveRules(day), ShowApplicant);
+        }
+
+        List<ApplicantData> TodaysApplicants()
+        {
+            return applicantsByDay.TryGetValue(day, out List<ApplicantData> list) ? list : new List<ApplicantData>();
+        }
+
+        void ShowApplicant()
+        {
+            waitingForDecision = true;
+            List<ApplicantData> today = TodaysApplicants();
+            ui.ShowDesk(today[applicantIndex], day, applicantIndex, today.Count, citations, MaxCitations, OnDecision);
+        }
+
+        void OnDecision(Decision choice)
+        {
+            if (!waitingForDecision)
+                return;
+            waitingForDecision = false;
+
+            ApplicantData applicant = TodaysApplicants()[applicantIndex];
+            CheckResult check = RuleChecker.Check(applicant, day);
+            bool wrong = choice != check.Correct;
+            if (wrong)
+                citations++;
+
+            var record = new DecisionRecord
+            {
+                Applicant = applicant,
+                Day = day,
+                Choice = choice,
+                Correct = check.Correct,
+                Problems = check.Problems,
+                GotCitation = wrong,
+                CitationNumber = wrong ? citations : 0,
+                Outcome = applicant.OutcomeFor(choice)
+            };
+            log.Add(record);
+
+            bool fired = citations >= MaxCitations;
+            bool lastOfDay = applicantIndex >= TodaysApplicants().Count - 1;
+            string nextLabel = fired ? "Continue" : lastOfDay ? "Close the gate" : "Next traveler";
+            ui.ShowOutcome(record, MaxCitations, nextLabel, AfterOutcome);
+        }
+
+        void AfterOutcome()
+        {
+            if (citations >= MaxCitations)
+            {
+                ui.ShowFired(day, () => ui.ShowEnd(log, true, ShowTitle, QuitGame));
+                return;
+            }
+
+            applicantIndex++;
+            if (applicantIndex < TodaysApplicants().Count)
+            {
+                ShowApplicant();
+                return;
+            }
+
+            int finishedDay = day;
+            ui.ShowEndOfDay(finishedDay, log.Where(r => r.Day == finishedDay).ToList(), citations, MaxCitations, () =>
+            {
+                day++;
+                StartDay();
+            });
+        }
+
+        void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}

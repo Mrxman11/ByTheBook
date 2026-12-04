@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0911a600a86684e4a9769826bfd4bd25, type: 3}
+  m_Name: D1_05_Aurelian
+  m_EditorClassIdentifier: Assembly-CSharp::ByTheBook.ApplicantData
+  displayName: Lord Aurelian Goldcrest
+  day: 1
+  order: 5
+  race: 0
+  homeland: Goldcrest
+  statedPurpose: 0
+  dialogue: I'm here to look at a few towers. My advocates prepared everything.
+  portrait: {fileID: 0}
+  sealPortrait: {fileID: 0}
+  portraitSeed: 51
+  sealName: Aurelian Goldcrest
+  sealFades: 1421-01-15
+  sealPortraitMatches: 1
+  writType: 1
+  writName: Aurelian Goldcrest
+  hasOath: 0
+  oathName: 
+  oathSwornBy: 
+  expectedDecision: 0
+  outcomeIfApproved: Lord Aurelian bought two towers in the Mage Quarter that afternoon.
+  outcomeIfDenied: Lord Aurelian's advocates filed a complaint. He passed through
+    the eastern gate an hour later.
+  realWorldParallel: Many countries have offered residence or citizenship through
+    'golden visa' programs to people who invest large sums of money.
