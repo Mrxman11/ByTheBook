@@ -29,6 +29,9 @@ namespace ByTheBook
         [Tooltip("The UI in this scene. Filled in automatically by By the Book > Build Game Scene.")]
         public GameUI ui;
 
+        [Tooltip("Optional. The Music Player on this object; found automatically if left empty.")]
+        public MusicPlayer music;
+
         readonly Dictionary<int, List<ApplicantData>> applicantsByDay = new Dictionary<int, List<ApplicantData>>();
         readonly List<DecisionRecord> log = new List<DecisionRecord>();
 
@@ -68,6 +71,9 @@ namespace ByTheBook
                 return;
             }
 
+            if (music == null)
+                music = FindAnyObjectByType<MusicPlayer>();
+
             if (applicantsByDay.Count == 0)
             {
                 Debug.LogError("[By the Book] No travelers found in Assets/Resources/Applicants. " +
@@ -106,6 +112,7 @@ namespace ByTheBook
 
         void ShowTitle()
         {
+            PlayMusic(MusicCue.Title);
             ui.ShowTitle(StartGame, QuitGame);
         }
 
@@ -125,11 +132,13 @@ namespace ByTheBook
 
             if (day > RuleChecker.DayCount)
             {
+                PlayMusic(MusicCue.Ending);
                 ui.ShowEnd(log, false, ShowTitle, QuitGame);
                 return;
             }
 
             applicantIndex = 0;
+            PlayMusic(day == 1 ? MusicCue.Day1 : day == 2 ? MusicCue.Day2 : MusicCue.Day3);
             ui.ShowDayIntro(RuleChecker.GetDay(day), RuleChecker.ActiveRules(day), ShowApplicant);
         }
 
@@ -180,6 +189,7 @@ namespace ByTheBook
         {
             if (citations >= MaxCitations)
             {
+                PlayMusic(MusicCue.Dismissed);
                 ui.ShowFired(day, () => ui.ShowEnd(log, true, ShowTitle, QuitGame));
                 return;
             }
@@ -197,6 +207,12 @@ namespace ByTheBook
                 day++;
                 StartDay();
             });
+        }
+
+        void PlayMusic(MusicCue cue)
+        {
+            if (music != null)
+                music.Play(cue);
         }
 
         void QuitGame()

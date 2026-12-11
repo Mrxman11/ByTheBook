@@ -137,7 +137,7 @@ namespace ByTheBook
     /// Shows the game's screens. GameManager decides what to show; this class fills in the objects
     /// already in the scene and reports button clicks back.
     /// </summary>
-    public class GameUI : MonoBehaviour
+    public partial class GameUI : MonoBehaviour
     {
         public TitleScreen title = new TitleScreen();
         public DayIntroScreen dayIntro = new DayIntroScreen();
@@ -166,6 +166,12 @@ namespace ByTheBook
             "Document checks exist for real reasons: INTERPOL's database of stolen, lost and revoked travel documents " +
             "holds around 138 million records that border officers can check in seconds. (INTERPOL)"
         };
+
+        [Header("End screen: credits")]
+        [Tooltip("One line per credit. Music under a CC BY license must be credited, for example: " +
+                 "\"Track Name\" Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.")]
+        [TextArea(1, 3)]
+        public string[] credits = new string[0];
 
         enum DocumentTab { Seal, Writ, Oath }
 
@@ -261,9 +267,9 @@ namespace ByTheBook
 
             if (desk.writTab != null) desk.writTab.gameObject.SetActive(applicant.HasWrit);
             if (desk.oathTab != null) desk.oathTab.gameObject.SetActive(applicant.hasOath);
-            Bind(desk.sealTab, () => ShowDocument(DocumentTab.Seal));
-            Bind(desk.writTab, () => ShowDocument(DocumentTab.Writ));
-            Bind(desk.oathTab, () => ShowDocument(DocumentTab.Oath));
+            Bind(desk.sealTab, () => { ShowDocument(DocumentTab.Seal); Sfx.PlayPaper(); });
+            Bind(desk.writTab, () => { ShowDocument(DocumentTab.Writ); Sfx.PlayPaper(); });
+            Bind(desk.oathTab, () => { ShowDocument(DocumentTab.Oath); Sfx.PlayPaper(); });
             ShowDocument(DocumentTab.Seal);
 
             Set(desk.codexDateText, "Today: <b>" + Lore.FormatDateShort(info.Date) + "</b>");
@@ -271,6 +277,8 @@ namespace ByTheBook
 
             Bind(desk.approveButton, () => onDecide(Decision.Approve));
             Bind(desk.denyButton, () => onDecide(Decision.Deny));
+
+            OnDeskShown(); // animations: see GameUIAnimations.cs
         }
 
         static List<string> DocumentNames(ApplicantData a)
@@ -290,6 +298,8 @@ namespace ByTheBook
             Tint(desk.sealTab, tab == DocumentTab.Seal);
             Tint(desk.writTab, tab == DocumentTab.Writ);
             Tint(desk.oathTab, tab == DocumentTab.Oath);
+
+            AnimateDocument(tab == DocumentTab.Seal ? desk.sealPanel : tab == DocumentTab.Writ ? desk.writPanel : desk.oathPanel);
         }
 
         void Tint(Button tab, bool active)
@@ -347,12 +357,30 @@ namespace ByTheBook
 
         public void ShowOutcome(DecisionRecord record, int maxCitations, string nextLabel, Action onNext)
         {
+            if (animate)
+            {
+                StartCoroutine(StampThenShowOutcome(record, maxCitations, nextLabel, onNext));
+            }
+            else
+            {
+                ShowOutcomeNow(record, maxCitations, nextLabel, onNext);
+                Sfx.PlayStamp(record.Choice);
+                if (record.GotCitation) Sfx.PlayCitation();
+            }
+        }
+
+        void ShowOutcomeNow(DecisionRecord record, int maxCitations, string nextLabel, Action onNext)
+        {
             ShowOnly(desk.root, outcome.root);
             outcome.root.transform.SetAsLastSibling();
 
             bool approved = record.Choice == Decision.Approve;
             Set(outcome.stampText, approved ? "APPROVED" : "DENIED");
-            if (outcome.stampText != null) outcome.stampText.color = approved ? approveColor : denyColor;
+            if (outcome.stampText != null)
+            {
+                outcome.stampText.color = approved ? approveColor : denyColor;
+                AddStampBorder(outcome.stampText, outcome.stampText.color);
+            }
             Set(outcome.nameText, record.Applicant.displayName);
             Set(outcome.outcomeText, record.Outcome);
 
@@ -381,7 +409,9 @@ namespace ByTheBook
             Set(outcome.parallelText, hasParallel ? "<b>IN OUR WORLD</b>\n" + parallel : "");
 
             Set(outcome.nextLabel, nextLabel);
-            Bind(outcome.nextButton, onNext);
+            if (outcome.nextButton != null) outcome.nextButton.interactable = true;
+            Decision choice = record.Choice;
+            Bind(outcome.nextButton, () => OnOutcomeNext(choice, onNext));
         }
 
         // ---------- End of day ----------
@@ -465,6 +495,9 @@ namespace ByTheBook
             IEnumerable<string> lines = log.Select(r => RecordLine(r, true, true))
                 .Append("\n<b>BEYOND THE GATE</b>")
                 .Concat(endFacts.Where(f => !string.IsNullOrWhiteSpace(f)));
+            string[] creditLines = (credits ?? new string[0]).Where(c => !string.IsNullOrWhiteSpace(c)).ToArray();
+            if (creditLines.Length > 0)
+                lines = lines.Append("\n<b>CREDITS</b>").Concat(creditLines.Select(c => $"<size=80%>{c}</size>"));
             FillList(end.rowTemplate, lines);
 
             Bind(end.playAgainButton, onPlayAgain);
