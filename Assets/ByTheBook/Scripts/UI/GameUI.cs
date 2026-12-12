@@ -209,7 +209,9 @@ namespace ByTheBook
 
         public void ShowTitle(Action onStart, Action onQuit)
         {
+            if (FadeFirst(() => ShowTitle(onStart, onQuit))) return;
             ShowOnly(title.root);
+            ShowBackdrop(title.root, ref titleBackdrop, 0.72f); // see GameUIBackdrop.cs
             Bind(title.startButton, onStart);
             Bind(title.quitButton, onQuit);
         }
@@ -218,13 +220,17 @@ namespace ByTheBook
 
         public void ShowDayIntro(DayInfo info, List<Rule> activeRules, Action onBegin)
         {
+            if (FadeFirst(() => ShowDayIntro(info, activeRules, onBegin))) return;
             ShowOnly(dayIntro.root);
+            ShowBackdrop(dayIntro.root, ref dayIntroBackdrop, 0.90f);
             Set(dayIntro.dayText, "DAY " + info.Day);
             Set(dayIntro.dateText, Lore.FormatDate(info.Date));
             Set(dayIntro.decreeTitleText, info.MemoTitle);
             Set(dayIntro.decreeBodyText, info.Memo);
             Set(dayIntro.rulesText, "<b>THE CODEX TODAY</b>\n" + RulesList(activeRules, info.Day, "\n"));
             Bind(dayIntro.beginButton, onBegin);
+
+            OnDayIntroShown(); // line-by-line decree: see GameUIDecree.cs
         }
 
         string RulesList(List<Rule> rules, int day, string spacing)
@@ -244,6 +250,9 @@ namespace ByTheBook
         public void ShowDesk(ApplicantData applicant, int day, int index, int count, int citations, int maxCitations,
             Action<Decision> onDecide)
         {
+            // Fade only when coming from another screen; traveler to traveler uses the walk-in animation.
+            if (desk.root != null && !desk.root.activeSelf &&
+                FadeFirst(() => ShowDesk(applicant, day, index, count, citations, maxCitations, onDecide))) return;
             ShowOnly(desk.root);
             current = applicant;
             DayInfo info = RuleChecker.GetDay(day);
@@ -418,6 +427,7 @@ namespace ByTheBook
 
         public void ShowEndOfDay(int day, List<DecisionRecord> records, int citations, int maxCitations, Action onNext)
         {
+            if (FadeFirst(() => ShowEndOfDay(day, records, citations, maxCitations, onNext))) return;
             ShowOnly(endOfDay.root);
             Set(endOfDay.titleText, $"END OF DAY {day}");
             Set(endOfDay.citationsText, $"Citations so far: {citations} / {maxCitations}");
@@ -473,6 +483,7 @@ namespace ByTheBook
 
         public void ShowFired(int day, Action onNext)
         {
+            if (FadeFirst(() => ShowFired(day, onNext))) return;
             ShowOnly(fired.root);
             Set(fired.bodyText,
                 $"Three citations by day {day}. The Council thanks you for your service.\n\n" +
@@ -484,6 +495,7 @@ namespace ByTheBook
 
         public void ShowEnd(List<DecisionRecord> log, bool wasFired, Action onPlayAgain, Action onQuit)
         {
+            if (FadeFirst(() => ShowEnd(log, wasFired, onPlayAgain, onQuit))) return;
             ShowOnly(end.root);
             Set(end.titleText, wasFired ? "THE TRAVELERS YOU MET" : "THREE DAYS AT THE GATE");
 

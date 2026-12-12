@@ -42,7 +42,25 @@ namespace ByTheBook
         static readonly Color PhotoBackground = new Color(0.80f, 0.84f, 0.88f);
         static readonly Color EyeColor = new Color(0.12f, 0.12f, 0.14f);
 
-        static readonly Dictionary<int, Sprite> Cache = new Dictionary<int, Sprite>();
+        static readonly Dictionary<long, Sprite> Cache = new Dictionary<long, Sprite>();
+        static Sprite backdrop;
+
+        /// <summary>Eye states for animation: open, half-closed, closed.</summary>
+        public const int EyeOpen = 0, EyeHalf = 1, EyeClosed = 2;
+
+        /// <summary>The plain photo background, used behind an animated (see-through) character.</summary>
+        public static Sprite Backdrop()
+        {
+            if (backdrop != null) return backdrop;
+            var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false) { name = "Portrait Backdrop", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color[16];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = PhotoBackground;
+            texture.SetPixels(pixels);
+            texture.Apply();
+            backdrop = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+            backdrop.name = texture.name;
+            return backdrop;
+        }
 
         /// <summary>The face shown in the booth.</summary>
         public static Sprite PortraitFor(ApplicantData applicant)
@@ -60,9 +78,18 @@ namespace ByTheBook
             return Generate(applicant.portraitSeed, true, applicant.race);
         }
 
-        public static Sprite Generate(int seed, bool impostor, Race race)
+        public static Sprite Generate(int seed, bool impostor, Race race) =>
+            Generate(seed, impostor, race, EyeOpen, EyeOpen, false, false);
+
+        /// <summary>
+        /// Draws a face. leftEye/rightEye are EyeOpen, EyeHalf or EyeClosed (left = left side of the picture).
+        /// transparentBackground leaves the photo background out, so only the person is drawn.
+        /// </summary>
+        public static Sprite Generate(int seed, bool impostor, Race race, int leftEye, int rightEye, bool mouthOpen,
+            bool transparentBackground)
         {
-            int key = (seed * 2 + (impostor ? 1 : 0)) * 8 + (int)race;
+            long key = ((((((long)seed * 2 + (impostor ? 1 : 0)) * 8 + (int)race) * 3 + leftEye) * 3 + rightEye) * 2 +
+                        (mouthOpen ? 1 : 0)) * 2 + (transparentBackground ? 1 : 0);
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null)
                 return cached;
 
@@ -96,13 +123,17 @@ namespace ByTheBook
             Color shirtColor = ShirtColors[shirt];
             Color mouthColor = skinColor * 0.7f;
             mouthColor.a = 1f;
+            Color lidColor = skinColor * 0.6f;
+            lidColor.a = 1f;
+            Color mouthInside = new Color(0.28f, 0.10f, 0.10f);
+            Color background = transparentBackground ? new Color(0f, 0f, 0f, 0f) : PhotoBackground;
 
             var pixels = new Color[Size * Size];
             for (int y = 0; y < Size; y++)
             {
                 for (int x = 0; x < Size; x++)
                 {
-                    Color c = PhotoBackground;
+                    Color c = background;
 
                     if (style == 1 && InCircle(x, y, 64, 70, 37) && y > 32)
                         c = hairColor; // long hair, behind the head
@@ -119,15 +150,21 @@ namespace ByTheBook
                         c = hairColor; // hair on top
                     if (style == 3 && InCircle(x, y, 64, 112, 13))
                         c = hairColor; // bun
-                    if (InCircle(x, y, 54, 76, 3.5f) || InCircle(x, y, 74, 76, 3.5f))
-                        c = EyeColor;
+                    DrawEye(x, y, 54, leftEye, ref c, lidColor);
+                    DrawEye(x, y, 74, rightEye, ref c, lidColor);
                     if (glasses && (InRing(x, y, 54, 76, 6f, 8f) || InRing(x, y, 74, 76, 6f, 8f) ||
                                     (y >= 76 && y <= 77 && x >= 61 && x <= 67)))
                         c = EyeColor;
-                    if (y >= 60 && y <= 62 && x >= 57 && x <= 71)
+                    if (mouthOpen)
+                    {
+                        if (InEllipse(x, y, 64, 60.5f, 6.5f, 3.6f)) c = mouthInside;
+                    }
+                    else if (y >= 60 && y <= 62 && x >= 57 && x <= 71)
                         c = mouthColor;
-                    if (race == Race.Dwarf && InEllipse(x, y, 64, 54, 28, 24) && y <= 66 &&
-                        !(y >= 59 && y <= 63 && x >= 58 && x <= 70))
+                    bool mouthGap = mouthOpen
+                        ? InEllipse(x, y, 64, 60.5f, 6.5f, 3.6f)
+                        : (y >= 59 && y <= 63 && x >= 58 && x <= 70);
+                    if (race == Race.Dwarf && InEllipse(x, y, 64, 54, 28, 24) && y <= 66 && !mouthGap)
                         c = hairColor; // beard, with the mouth showing through
                     if (race == Race.HalfOrc && y >= 62 && y <= 68 && ((x >= 57 && x <= 59) || (x >= 69 && x <= 71)))
                         c = TuskColor; // tusks
@@ -143,6 +180,25 @@ namespace ByTheBook
             sprite.name = texture.name;
             Cache[key] = sprite;
             return sprite;
+        }
+
+        /// <summary>Paints one eye in its open, half-closed or closed state.</summary>
+        static bool DrawEye(int x, int y, float cx, int state, ref Color c, Color lid)
+        {
+            const float cy = 76f;
+            switch (state)
+            {
+                case EyeOpen:
+                    if (InCircle(x, y, cx, cy, 3.5f)) { c = EyeColor; return true; }
+                    return false;
+                case EyeHalf:
+                    if (y == 77 && Mathf.Abs(x - cx) <= 4f) { c = lid; return true; }
+                    if (y <= 76 && InCircle(x, y, cx, cy, 3.5f)) { c = EyeColor; return true; }
+                    return false;
+                default: // closed: a short lid line
+                    if ((y == 75 || y == 76) && Mathf.Abs(x - cx) <= 4f) { c = lid; return true; }
+                    return false;
+            }
         }
 
         static bool InCircle(int x, int y, float cx, float cy, float r)

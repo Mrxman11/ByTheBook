@@ -33,6 +33,12 @@ namespace ByTheBook
         [Tooltip("Optional. Leave empty to use a generated placeholder face.")]
         public Sprite portrait;
 
+        [Tooltip("Optional, only if Portrait is set to your own art: the same picture with the eyes closed, used for blinking.")]
+        public Sprite portraitEyesClosed;
+
+        [Tooltip("Optional, only if Portrait is set to your own art: the same picture with the mouth open, used while talking.")]
+        public Sprite portraitMouthOpen;
+
         [Tooltip("Optional. The portrait on the Traveler's Seal. Leave empty to use the portrait (or a generated face).")]
         public Sprite sealPortrait;
 

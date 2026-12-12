@@ -110,9 +110,36 @@ namespace ByTheBook
 
         // ---------- Flow ----------
 
+        // ---------- The world's mood ----------
+
+        // The title screen shows how the player's last game left Highspire (a pleasant day the first time).
+        static float lastGameMood = 0.6f;
+
+        /// <summary>
+        /// How bright Highspire looks, from 0 (gloomy) to 1 (sunny), based on this game's decisions.
+        /// Going strictly by the book leaves it gloomy. Each act of mercy (approving someone the rules denied,
+        /// who wasn't a fraud) brightens it. Letting a fraud through, or turning away someone who met every rule, darkens it.
+        /// </summary>
+        float WorldMood()
+        {
+            int mercy = 0, harm = 0, cruelty = 0;
+            foreach (DecisionRecord r in log)
+            {
+                if (!r.GotCitation) continue;
+                if (r.Choice == Decision.Approve)
+                {
+                    if (r.Applicant.sealPortraitMatches) mercy++;
+                    else harm++;
+                }
+                else cruelty++;
+            }
+            return Mathf.Clamp01(0.15f + 0.4f * mercy - 0.3f * harm - 0.2f * cruelty);
+        }
+
         void ShowTitle()
         {
             PlayMusic(MusicCue.Title);
+            ui.SetMood(lastGameMood);
             ui.ShowTitle(StartGame, QuitGame);
         }
 
@@ -133,12 +160,14 @@ namespace ByTheBook
             if (day > RuleChecker.DayCount)
             {
                 PlayMusic(MusicCue.Ending);
+                lastGameMood = WorldMood();
                 ui.ShowEnd(log, false, ShowTitle, QuitGame);
                 return;
             }
 
             applicantIndex = 0;
             PlayMusic(day == 1 ? MusicCue.Day1 : day == 2 ? MusicCue.Day2 : MusicCue.Day3);
+            ui.SetMood(day == 1 ? 0.45f : WorldMood()); // day 1 starts neutral; after that, your choices show
             ui.ShowDayIntro(RuleChecker.GetDay(day), RuleChecker.ActiveRules(day), ShowApplicant);
         }
 
@@ -190,6 +219,7 @@ namespace ByTheBook
             if (citations >= MaxCitations)
             {
                 PlayMusic(MusicCue.Dismissed);
+                lastGameMood = WorldMood();
                 ui.ShowFired(day, () => ui.ShowEnd(log, true, ShowTitle, QuitGame));
                 return;
             }

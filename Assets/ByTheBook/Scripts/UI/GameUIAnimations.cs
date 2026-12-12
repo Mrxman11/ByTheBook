@@ -38,6 +38,17 @@ namespace ByTheBook
         [Tooltip("Seconds for the traveler to leave after you close the result card.")]
         [Range(0.1f, 2f)] public float exitSeconds = 0.45f;
 
+        [Header("Screen fades")]
+        [Tooltip("Fade through a dark color whenever the game changes screen.")]
+        public bool fadeScreens = true;
+        [Range(0.05f, 1f)] public float fadeOutSeconds = 0.18f;
+        [Range(0.05f, 1f)] public float fadeInSeconds = 0.3f;
+        public Color fadeColor = Palette.TopBar;
+
+        Image fader;
+        Coroutine fadeRoutine;
+        bool showingAfterFade;
+
         RectTransform portraitRect;
         Vector2 portraitHome;
         Vector3 portraitScale = Vector3.one;
@@ -66,6 +77,82 @@ namespace ByTheBook
             }
         }
 
+        void Start()
+        {
+            // Give every button the hover/press feel and click sound. Buttons that already have one keep its settings.
+            foreach (Button b in GetComponentsInChildren<Button>(true))
+            {
+                if (b.GetComponent<ButtonFeel>() == null)
+                    b.gameObject.AddComponent<ButtonFeel>();
+            }
+            // The paper tabs already rustle, so they skip the click.
+            foreach (Button tab in new[] { desk.sealTab, desk.writTab, desk.oathTab })
+            {
+                ButtonFeel feel = tab != null ? tab.GetComponent<ButtonFeel>() : null;
+                if (feel != null) feel.playClickSound = false;
+            }
+        }
+
+        // ---------- Screen fades ----------
+
+        /// <summary>
+        /// Called at the top of each Show method. Returns true if it started a fade, which will call
+        /// the same Show method again once the screen is dark.
+        /// </summary>
+        bool FadeFirst(Action show)
+        {
+            if (showingAfterFade || !animate || !fadeScreens) return false;
+            if (fadeRoutine != null) StopCoroutine(fadeRoutine);
+            fadeRoutine = StartCoroutine(FadeThrough(show));
+            return true;
+        }
+
+        Image Fader
+        {
+            get
+            {
+                if (fader != null) return fader;
+                var go = new GameObject("Screen Fade (temporary)", typeof(RectTransform));
+                go.transform.SetParent(transform, false);
+                var rt = (RectTransform)go.transform;
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                fader = go.AddComponent<Image>();
+                SetFade(1f); // the game starts dark and fades into the title
+                return fader;
+            }
+        }
+
+        void SetFade(float alpha)
+        {
+            Color c = fadeColor;
+            c.a = alpha;
+            fader.color = c;
+        }
+
+        IEnumerator FadeThrough(Action show)
+        {
+            Image f = Fader;
+            f.gameObject.SetActive(true);
+            f.transform.SetAsLastSibling();
+            f.raycastTarget = true; // blocks clicks while fading
+
+            float start = f.color.a;
+            if (start < 1f)
+                yield return Tween(fadeOutSeconds * (1f - start), t => SetFade(Mathf.Lerp(start, 1f, t)));
+
+            showingAfterFade = true;
+            try { show(); }
+            finally { showingAfterFade = false; }
+
+            f.transform.SetAsLastSibling();
+            yield return Tween(fadeInSeconds, t => SetFade(1f - t));
+            f.raycastTarget = false;
+            f.gameObject.SetActive(false);
+            fadeRoutine = null;
+        }
+
         // ---------- Hooks called from GameUI.cs ----------
 
         /// <summary>Called at the end of ShowDesk, when a new traveler is on screen.</summary>
@@ -75,6 +162,7 @@ namespace ByTheBook
             ClearDeskStamp();
             CachePortrait();
             ResetPortrait();
+            SetupCharacter(); // breathing, blinking and talking: see GameUICharacter.cs
             SetDecisionButtons(true);
             busy = false;
 
@@ -152,6 +240,12 @@ namespace ByTheBook
             portraitRect.anchoredPosition = portraitHome;
             portraitRect.localScale = portraitScale;
             desk.portrait.color = portraitColor;
+            if (characterImage != null)
+            {
+                characterImage.color = Color.white;
+                characterImage.rectTransform.localScale = Vector3.one;
+                characterImage.rectTransform.anchoredPosition = Vector2.zero;
+            }
         }
 
         void SetPortraitAlpha(float alpha)
@@ -159,6 +253,8 @@ namespace ByTheBook
             Color c = portraitColor;
             c.a = portraitColor.a * alpha;
             desk.portrait.color = c;
+            if (characterImage != null)
+                characterImage.color = new Color(1f, 1f, 1f, alpha);
         }
 
         IEnumerator Arrive()
@@ -168,16 +264,14 @@ namespace ByTheBook
             if (bubble != null) bubble.localScale = bubbleScale * 0.001f;
             if (desk.dialogueText != null) desk.dialogueText.maxVisibleCharacters = 0;
 
-            // Slide and fade the portrait in.
+            // Walk up to the window (generated faces) or slide and fade the picture in (portrait art).
             if (portraitCached)
             {
-                Vector2 start = portraitHome + new Vector2(-arrivalDistance, 0f);
+                Vector2 start = new Vector2(-TravelDistance(), 0f);
+                bool behindGlass = FaceIsAnimated;
                 yield return Tween(arrivalSeconds, t =>
-                {
-                    portraitRect.anchoredPosition = Vector2.LerpUnclamped(start, portraitHome, EaseOutBack(t));
-                    SetPortraitAlpha(t);
-                });
-                ResetPortrait();
+                    PlaceTraveler(Vector2.LerpUnclamped(start, Vector2.zero, EaseOutBack(t)), behindGlass ? 1f : t));
+                PlaceTraveler(Vector2.zero, 1f);
             }
 
             // Pop the speech box, then type the line.
@@ -214,7 +308,10 @@ namespace ByTheBook
                     if (!char.IsLetterOrDigit(text.textInfo.characterInfo[i].character)) continue;
                     letters++;
                     if (letters % Mathf.Max(1, sfx.lettersPerSound) == 1 || sfx.lettersPerSound <= 1)
+                    {
                         sfx.PlayTalk();
+                        OpenMouthBriefly();
+                    }
                 }
                 visible = now;
                 text.maxVisibleCharacters = now;
@@ -226,14 +323,23 @@ namespace ByTheBook
 
         IEnumerator Idle()
         {
-            if (!portraitCached || idleBob <= 0f) yield break;
+            if (!portraitCached) yield break;
+            StartBlinking();
             float time = 0f;
             while (true)
             {
                 time += Time.unscaledDeltaTime;
-                float wave = Mathf.Sin(time * 1.8f);
-                portraitRect.anchoredPosition = portraitHome + new Vector2(0f, wave * idleBob);
-                portraitRect.localScale = portraitScale * (1f + wave * 0.006f);
+                if (FaceIsAnimated)
+                {
+                    Breathe(time); // only the person moves; the photo background stays still
+                }
+                else if (idleBob > 0f)
+                {
+                    float wave = Mathf.Sin(time * 1.8f);
+                    portraitRect.anchoredPosition = portraitHome + new Vector2(0f, wave * idleBob);
+                    portraitRect.localScale = portraitScale * (1f + wave * 0.006f);
+                }
+                RenderFace(false);
                 yield return null;
             }
         }
@@ -251,15 +357,16 @@ namespace ByTheBook
             StopDeskAnimations();
             if (portraitCached && desk.root != null && desk.root.activeInHierarchy)
             {
-                Vector2 from = portraitRect.anchoredPosition;
+                Vector2 from = TravelerOffset();
                 bool approved = choice == Decision.Approve;
+                bool behindGlass = FaceIsAnimated;
+                float distance = TravelDistance();
                 // Approved: on through the gate (to the right). Denied: turned back (left), sinking a little.
-                Vector2 to = portraitHome + (approved ? new Vector2(arrivalDistance * 1.3f, 0f) : new Vector2(-arrivalDistance, -40f));
+                Vector2 to = approved ? new Vector2(distance * 1.15f, 0f) : new Vector2(-distance, -40f);
                 yield return Tween(exitSeconds, t =>
                 {
                     float e = t * t; // ease in
-                    portraitRect.anchoredPosition = Vector2.LerpUnclamped(from, to, e);
-                    SetPortraitAlpha(1f - t);
+                    PlaceTraveler(Vector2.LerpUnclamped(from, to, e), behindGlass ? 1f : 1f - t);
                 });
             }
 
@@ -273,6 +380,7 @@ namespace ByTheBook
             if (idleRoutine != null) StopCoroutine(idleRoutine);
             if (typingRoutine != null) StopCoroutine(typingRoutine);
             arrivalRoutine = idleRoutine = typingRoutine = null;
+            StopCharacter();
 
             if (desk.dialogueText != null)
             {
@@ -312,26 +420,32 @@ namespace ByTheBook
             rt.localRotation = angle;
             Image border = AddStampBorder(stamp, color);
 
+            // Drop from high up, accelerating into the paper.
             yield return Tween(stampSeconds, t =>
             {
-                float e = t * t;
-                rt.localScale = Vector3.one * Mathf.Lerp(2.6f, 1f, e);
+                float e = t * t * t;
+                rt.localScale = Vector3.one * Mathf.Lerp(3.4f, 0.9f, e);
                 Color c = color;
-                c.a = Mathf.Lerp(0f, 0.9f, t);
+                c.a = Mathf.Lerp(0f, 0.95f, Mathf.Clamp01(t * 1.6f));
                 stamp.color = c;
                 border.color = c;
             });
-            Sfx.PlayStamp(choice);
 
-            // A tiny shake of the desk when it lands.
+            // Impact: sound, ink, and a squash that springs back.
+            Sfx.PlayStamp(choice);
+            SplatterInk(rt, border.rectTransform.sizeDelta, color);
+            StartCoroutine(Tween(0.14f, t => rt.localScale = new Vector3(
+                Mathf.LerpUnclamped(1.06f, 1f, EaseOutBack(t)), Mathf.LerpUnclamped(0.86f, 1f, EaseOutBack(t)), 1f)));
+
+            // A strong, quick shake of the desk.
             RectTransform deskPanel = documents.parent as RectTransform;
             if (deskPanel != null)
             {
                 Vector2 home = deskPanel.anchoredPosition;
-                yield return Tween(0.15f, t =>
+                yield return Tween(0.24f, t =>
                 {
-                    float strength = (1f - t) * 6f;
-                    deskPanel.anchoredPosition = home + new Vector2(Mathf.Sin(t * 60f) * strength, Mathf.Cos(t * 50f) * strength * 0.5f);
+                    float strength = (1f - t) * (1f - t) * 14f;
+                    deskPanel.anchoredPosition = home + new Vector2(Mathf.Sin(t * 70f) * strength, Mathf.Cos(t * 55f) * strength * 0.6f);
                 });
                 deskPanel.anchoredPosition = home;
             }
@@ -341,6 +455,7 @@ namespace ByTheBook
         {
             if (deskStamp != null) Destroy(deskStamp);
             deskStamp = null;
+            ClearInk();
         }
 
         static Transform FindCard(Transform outcomeRoot)
